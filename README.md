@@ -2,27 +2,30 @@
 
 [English](./README_EN.md) | **中文**
 
+![Docker Pulls](https://img.shields.io/docker/pulls/ieax/renewhelper?logo=docker)
 ![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-orange?logo=cloudflare)
 ![Vue.js](https://img.shields.io/badge/Frontend-Vue3%20%2B%20ElementPlus-42b883?logo=vue.js)
 ![License](https://img.shields.io/badge/License-MIT-blue)
 
-**RenewHelper - 时序·守望** 是一款基于 **Cloudflare Workers** 的全栈服务生命周期提醒、管理工具。它专为管理周期性订阅、域名续费、服务器到期等场景设计。无需服务器，零成本托管，提供精美的机甲风（Mecha-style）UI 界面、强大的农历/公历计算核心、多渠道通知推送能力以及 iCal 日程同步。**同时支持Worker方式和Docker方式部署。v2.x新增资金流向看板，拥有完善的账单管理功能。**
+**RenewHelper - 时序·守望** 是一款基于 **Cloudflare Workers** 的全栈服务生命周期提醒、管理工具。它专为管理周期性订阅、域名续费、服务器到期等场景设计。无需服务器，零成本托管，提供精美的机甲风（Mecha-style）UI 界面、强大的农历/公历计算核心、多渠道通知推送能力以及 iCal 日程同步。**同时支持Worker方式和Docker方式部署。v2.x新增资金流向看板，拥有完善的账单管理功能。v3.x前后端完全分离重构，不依赖任何CDN引入即可独立运行。**
 
 <div align="center">
-  <img src="./assets/mainUI_darkCN_shotv2.png" alt="RenewHelper 界面预览" width="800">
-  <img src="./assets/DashboardUI_darkCN.png" alt="RenewHelper 界面预览" width="800">
+  <img src="./assets/mainUI_darkCN_shotv3.png" alt="RenewHelper 界面预览" width="800">
+  <img src="./assets/CalendarUI_darkCN_shotv3.png" alt="RenewHelper 界面预览" width="800">
+  <img src="./assets/DashboardUI_darkCNv3.png" alt="RenewHelper 界面预览" width="800">
 </div>
 
 ## ✨ 核心特性
 
-- **⚡️ Serverless 架构**：完全运行在 Cloudflare Workers 上，利用 KV 存储数据，无需购买 VPS，免费额度通常足够个人使用。v1.3.5+ 已同时支持单机Docker方式部署。
+- **⚡️ Serverless 架构**：完全运行在 Cloudflare Workers 上，利用 KV 存储数据，无需购买 VPS，免费额度通常足够个人使用。并同时支持单机Docker方式部署，不依赖任何CDN引入即可独立运行。
 - **📅 智能周期管理**：
   - 支持**公历**与**农历**（Lunar）周期计算。内置高精度农历算法（1900-2100），支持公历循环（如月付/年付）和农历循环（如生日、传统节日）。
   - 支持按天、月、年为周期的自动推算。
-  - 提供“循环订阅”与“到期重置”两种模式。
+  - 提供“循环订阅”、“到期重置”及“固定重复”三种模式。
 - **🔔 多渠道通知**：
-  - 内置支持 **Telegram, Bark, PushPlus, NotifyX, Resend (Email), Gotify, Ntfy, Webhook (x3)**。
-  - 支持自定义提前提醒天数和每日推送时间。
+  - 内置支持 **Telegram, Bark, PushPlus, Server酱3, 钉钉 (DingTalk), 飞书 (Lark), 企微 (WeCom), NotifyX, Resend (Email), Gotify, Ntfy, Webhook**。
+  - 允许添加**无限个**推送渠道，支持为每个项目配置不同的推送渠道。支持**批量管理**与**快速分配**。
+  - 支持自定义推送标题、提前提醒天数和每日推送时间。
 - **💰 资金流向看板** (New v2.0+)：
   - 提供精美的账单统计视图，支持按月、按年查看消费趋势。
   - 支持**多币种**混合统计（自动汇率转换）。
@@ -32,7 +35,9 @@
   - **自动续期**：到期自动更新下次提醒时间。
   - **自动禁用**：过期太久未处理的服务自动标记为禁用。
   - **Cron 触发**：支持通过 Cloudflare Cron Triggers 每日定时检查。
-- **📆 ICS 日历订阅**：提供标准的 `.ics` 订阅链接，可完美接入 iOS 日历、Google Calendar 或 Outlook，支持基于时区的精确提醒并同步到您的手机日程中。
+- **📆 直观日历 & ICS 订阅**：
+  - 提供内置的**日历可视化面板**，可直观查看当月各种续费事件及未来的预测待办。
+  - 提供标准的 `.ics` 订阅链接，可完美接入 iOS 日历、Google Calendar 或 Outlook，支持基于时区的精确提醒并同步到您的手机日程中。
 - **🛡️ 安全可靠**：
   - JWT 身份验证，支持高强度密钥自动生成。
   - 混合限流策略（内存 + KV），防止暴力破解。
@@ -40,7 +45,8 @@
   - 敏感操作（删除、重置）二次确认。
 - **🎨 现代化 UI**：
   - Vue 3 + Element Plus 构建的单文件前端。
-  - 支持深色/浅色模式切换。
+  - 支持深色/浅色模式切换，并内置平滑的视图切换过渡动画。
+  - 支持便捷的列表多选与批量操作（批量删除、启停、分配通知渠道）。
   - 响应式设计，完美适配移动端和桌面端。
   - 中英双语界面。
   - 支持数据导入/导出备份。
@@ -185,12 +191,12 @@ services:
     docker compose up -d
     ```
 
-4.  打开浏览器访问：`http://你的服务器IP:9787`。为了安全地通过互联网访问 RenewHelper（例如 `https://renew.example.com`），建议配置反向代理。
+4.  **配置 HTTPS 反向代理 (必须)**：由于后端核心加解密依赖浏览器 **Web Crypto API**，RenewHelper **必须在 HTTPS 环境下** 才能正常工作（localhost 除外）。请务必配置 Nginx、Caddy 或其他反代工具加上 SSL 证书。
 
 ---
 
 <details>
-<summary><strong>🔒 进阶配置: 点击展开 Caddy 反代配置指南</strong></summary>
+<summary><strong>🔒 部署指南: 点击展开 Caddy 反代配置 (推荐)</strong></summary>
 
 #### 1\. 修改 `docker-compose.yml`
 
@@ -291,7 +297,7 @@ docker compose up -d
     *   值填写您的 Bot Token（如果有多个用逗号分隔）。
     *   *如果不配置环境变量，需手动修改代码中的 `WHITELIST_TOKENS` 常量。*
 4.  **使用**：
-    *   您的代理地址为：`https://tg-proxy.您的子域名.workers.dev`
+    *   您的代理地址为：`https://tg-proxy.您的子域名.workers.dev` 或您的自定义域名。
     *   此服务可作为 Telegram API 的透明代理，支持 `POST /bot<Token>/<Method>` 格式的请求。
     *   *注：此脚本主要用于解决 Docker 部署环境下或特定网络环境下无法访问 Telegram API 的问题。*
 
@@ -309,12 +315,12 @@ docker compose up -d
     - **通知总开关**：开启后可配置具体的推送渠道。
 
 <div align="center">
-  <img src="./assets/configUI_darkCN_shotv2.png" alt="RenewHelper 界面预览" width="800">
+  <img src="./assets/configUI_darkCN_shotv3.png" alt="RenewHelper 界面预览" width="800">
 </div>
 
 ### 📢 推送渠道配置说明
 
-在“系统设置” -\> “通知配置”中填写：
+在“系统设置” -> “通知配置”区域，点击 **添加渠道** 按钮，选择类型并填写参数。系统支持同时配置**无限个**推送渠道。配置完成后支持**发送测试**以验证连通性，并可通过列表上方的**全选/反选**及**批量操作栏**进行启用、禁用、删除或**一键分配**给指定服务。
 
 | 渠道              | 参数说明                                                           | 获取/配置方法                                                                                                                                                                                                                               |
 | :---------------- | :----------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -323,9 +329,13 @@ docker compose up -d
 | **PushPlus**      | **Token**: 用户令牌                                                | 1. 访问 [PushPlus 官网](https://www.pushplus.plus/)。<br>2. 微信扫码登录获取 Token。                                                                                                                                                        |
 | **NotifyX**       | **API Key**: 密钥                                                  | 1. 访问 [NotifyX 官网](https://www.notifyx.cn/)。 <br>2. 微信扫码登录获取 API Key。                                                                                                                                                         |
 | **Resend** (邮件) | **API Key**: Resend 密钥<br>**From**: 发件地址<br>**To**: 收件地址 | 1. 注册 [Resend](https://resend.com/)。<br>2. 绑定域名并获取 API Key。<br>3. `From` 必须是您验证过的域名邮箱（如 `alert@yourdomain.com`）。若您没有域名邮箱，可以使用`onboarding@resend.dev`，发送至您注册 resend 账号的邮箱。              |
+| **Lark** (飞书)   | **Token**: Webhook 地址中的 UUID<br>**Secret**: (可选) 安全签名密钥 | 1. 在飞书群设置 -> 机器人 -> 添加机器人 -> 自定义机器人。<br>2. 复制 Webhook 地址结尾的 UUID（例如：`xxxxxxxx-xxxx-...`）填入 Token 中。<br>3. 选填加签密钥。                                         |
+| **WeCom** (企微)  | **Key**: Webhook 地址中的 key 参数                              | 1. 在企业微信群设置 -> 添加群机器人。<br>2. 获取 Webhook 地址，并仅提取 `key=` 后面的参数名部分（例如：`693...`）。                                                           |
 | **Gotify**        | **Server**: 服务器地址<br>**Token**: 应用 Token                    | 自建 Gotify 服务器，创建一个 Application 获取 Token。                                                                                                                                                                                                       |
 | **Ntfy**          | **Server**: 服务器 (默认 ntfy.sh)<br>**Topic**: 主题<br>**Token**: 令牌 | 1. **Server**: 若自建则填自建地址，否则留空默认为 `https://ntfy.sh`。<br>2. **Topic**: 您订阅的主题名称。<br>3. **Token**: (可选) 如果主题受保护，需填写 Access Token，否则留空。                                                                           |
-| **Webhook**       | **URL**: POST 地址                                                 | 适用于自定义开发。系统支持配置 **3个** Webhook 地址。系统会向该 URL 发送 POST 请求：`{ "title": "...", "content": "..." }`。[WEBHOOK 配置教程](./webhook_guide_zh.md)                                                                                                                                                   |
+| **Server酱3**     | **UID**: 用户ID<br>**SendKey**: 发送密钥                       | 1. 登录 [Server酱3](https://sc3.ftqq.com/)。<br>2. 获取 UID 和 SendKey。                                                                                                                                                                          |
+| **钉钉** (DingTalk)| **Token**: access_token<br>**Secret**: (可选) 加签密钥 | 1. 钉钉群设置 -> 智能群助手 -> 添加机器人 -> 自定义。<br>2. 安全设置推荐勾选 **加签** (Secret) 或 **自定义关键词** 。<br>3. 复制 Webhook 地址中的 `access_token` 和加签的 `SEC...` (即 Secret)。若使用自定义关键词记得放行`Renew`，否则无法收到通知。                                                           |
+| **Webhook**       | **URL**: POST 地址                                                 | 适用于自定义开发。系统会向该 URL 发送 POST 请求：`{ "title": "...", "content": "..." }`。[WEBHOOK 配置教程](./webhook_guide_zh.md)                                                                                                                                                   |
 
 ---
 
@@ -333,27 +343,35 @@ docker compose up -d
 
 ### 添加服务
 
+<div align="center">
+  <img src="./assets/AddUI_darkCN_shotv3.png" alt="RenewHelper 界面预览" width="600">
+</div>
+
 - **名称**：服务的名称（如 "Netflix 4K"，"Google Voice - 8888"）。
 - **标签**：用于分类（如 `Media`, `Server`, `Domain`, `PhoneNumber`），支持多选。
 - **模式**：
-  - 📅 **循环订阅**：每隔固定周期（如 1 个月/1 个自然年/1 个农历年）到期的各种事项，如月付会员订阅、年付 VPS 续费等。
-  - ⏳ **到期重置**：到期后需手动或自动处理，有效期随之展期的各种事项，如 eSIM 动账延长 180 天有效期、签到增加服务时长等。
+  - 📅 **循环订阅(Cycle)**：每隔固定周期（如 1 个月/1 个自然年/1 个农历年）到期的各种事项，如月付会员订阅、年付 VPS 续费等。
+  - ⏳ **到期重置(Reset)**：到期后需手动或自动处理，有效期随之展期的各种事项，如 eSIM 动账延长 180 天有效期、签到增加服务时长等。
+  - 🔁 **固定重复(Repeat)**：基于强大的 RRULE 规则引擎打造。适用于“每月的第二个星期五”、“每两个星期的周三和周日”这类按自然习惯定期的事件。
 - **农历开关**：开启后，周期将按农历计算（适合农历生日、事物提醒）。
+- **提前提醒**：可自由选择需要提前多少天收到通知，支持提醒时间**多选**（例如同时勾选“8:00”和“18:00”接收推送）。
 - **自动化策略**：
   - **自动续期**：到期后自动将下次到期日顺延一个周期。
   - **自动禁用**：到期超过指定天数未处理，自动标记为禁用。
+- **续费链接**：
+  - 可选，填写后在手动续期页面中会出现“去续期”按钮，帮助用户快速跳转至目标网站进行续期操作。  
 
-<div align="center">
-  <img src="./assets/AddUI_darkCN_shot.png" alt="RenewHelper 界面预览" width="600">
-</div>
+### 批量操作
+在项目列表视图，您可以勾选列表左侧的复选框，进行多项服务的**批量删除**、**批量暂停/启用**检查，以及最为实用的**批量分配通知渠道**功能（快速为一组服务绑定相同的推送通道）。
 
 ### 查看日志
 
 点击主界面的 **运行日志 (LOGS)** 按钮，可查看所有自动化任务的历史记录、推送结果以及操作审计。
 
-### ICS 日历订阅
+### ICS 日历订阅 & 日历视图
 
-在“系统设置”中找到 **日历订阅** 区域。
+在主界面不仅可以点击右上角切换至**日历直观视图**（不仅直观展示当月的续费事件，还可以点击顶部开关，显示未来推测的待付项目点）。
+在“系统设置”选项中更可获取**日历订阅**提取网址：
 
 1.  复制订阅链接。
 2.  **iOS**: 设置 -\> 邮件 -\> 账户 -\> 添加账户 -\> 其他 -\> 添加已订阅的日历。
@@ -389,14 +407,34 @@ docker compose up -d
 2.  **导入 (Import)**：在“系统设置”底部找到“导入数据”区域，粘贴备份文件的内容并提交。
     *   *注意：导入操作是 **覆盖式** 的，建议导入前先备份当前数据。*
 
+### 🔐 Backup API (高级备份)
+
+RenewHelper 提供了一个专用的 API 端点，允许您通过脚本自动备份数据，无需登录后台。
+
+1.  **设置密钥**：
+    - 进入 **系统设置** -> **数据管理**。
+    - 在 **Backup Key** 中设置一个高强度密钥（至少8位，包含字母和数字）。保存设置（留空则不启用）。
+2.  **调用 API**：
+    - **Endpoint**: `GET /api/backup`
+    - **Header**: `X-Backup-Key: 您的密钥`
+    - **Response**: JSON 格式的完整备份数据。
+
+**示例 (curl)**：
+
+```bash
+curl -H "X-Backup-Key: YourSecretKey123" https://your-worker.dev/api/backup > backup_$(date +%F).json
+```
+
+> ⚠️ 注意：为了安全起见，Backup API 有严格的防暴力破解限制（5分钟内错误5次将封禁IP 15分钟）。请保管好您的密钥。
+
 ### 🔄 升级旧数据
 
-如果您是从 v1.x 版本升级到 v2.x，数据结构是兼容的。
+如果您是从 v1.x 版本升级到 v3.x，数据结构是兼容的。
 
 1.  在旧版本中执行 **导出**，获取 `.json` 文件。
 2.  部署新版 Worker (覆盖 `_worker.js` 代码)。
 3.  在新版中 **导入** 刚才的备份文件。
-4.  系统会自动识别并兼容旧版数据，缺少的字段（如币种、历史记录）会使用默认值填充。
+4.  系统会自动识别并兼容旧版数据，缺少的字段（如币种、历史记录）会使用默认值填充，旧版推送渠道会自动迁移。
 
 
 

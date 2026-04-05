@@ -2,28 +2,31 @@
 
 **[English]** | [中文](./README.md)
 
+![Docker Pulls](https://img.shields.io/docker/pulls/ieax/renewhelper?logo=docker)
 ![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-orange?logo=cloudflare)
 ![Vue.js](https://img.shields.io/badge/Frontend-Vue3%20%2B%20ElementPlus-42b883?logo=vue.js)
 ![License](https://img.shields.io/badge/License-MIT-blue)
 
-**RenewHelper** is a full-stack service lifecycle reminder and management tool based on **Cloudflare Workers**. It is designed to manage periodic subscriptions, domain renewals, server expirations, and more. It requires no server (Serverless), incurs zero hosting costs, and features a stunning Mecha-style UI, a powerful Lunar/Solar calendar core, multi-channel notifications, and iCal schedule synchronization. **It supports both Worker and Docker deployments. v2.x introduces a cash flow dashboard with comprehensive billing management features.**
+**RenewHelper** is a full-stack service lifecycle reminder and management tool based on **Cloudflare Workers**. It is designed to manage periodic subscriptions, domain renewals, server expirations, and more. It requires no server (Serverless), incurs zero hosting costs, and features a stunning Mecha-style UI, a powerful Lunar/Solar calendar core, multi-channel notifications, and iCal schedule synchronization. **It supports both Worker and Docker deployments. v2.x introduces a cash flow dashboard with comprehensive billing management features. v3.x features a fully refactored frontend/backend separation and can run independently without any CDN dependencies.**
 
 <div align="center">
-  <img src="./assets/mainUI_lightEN_shotv2.png" alt="RenewHelper 界面预览" width="800">
-  <img src="./assets/DashboardUI_lightEN.png" alt="RenewHelper 界面预览" width="800"> 
+  <img src="./assets/mainUI_lightEN_shotv3.png" alt="RenewHelper 界面预览" width="800">
+  <img src="./assets/CalendarUI_lightEN_shotv3.png" alt="RenewHelper 界面预览" width="800"> 
+  <img src="./assets/DashboardUI_lightENv3.png" alt="RenewHelper 界面预览" width="800"> 
 </div>
 
 ## ✨ Key Features
 
-- **⚡️ Serverless Architecture**: Runs entirely on Cloudflare Workers using KV storage. No VPS required, and the free tier is usually sufficient for personal use. v1.3.5+ now also supports standalone Docker deployment.
+- **⚡️ Serverless Architecture**: Runs entirely on Cloudflare Workers using KV storage. No VPS required, and the free tier is usually sufficient for personal use. It also supports standalone Docker deployment and can run independently without relying on any CDN.
 - **📅 Smart Cycle Management**:
   - Supports both **Solar (Gregorian)** and **Lunar** calendar cycles. Built-in high-precision Lunar algorithm (1900-2100).
   - Perfect for handling monthly/yearly subscriptions (Solar) or birthdays/traditional festivals (Lunar).
   - Supports automatic calculation based on Day, Month, or Year intervals.
-  - Two modes: "Cycle Subscription" (Repeating) and "Expiration Reset" (Manual extension).
+  - Three modes: "Cycle Subscription" (Repeating), "Expiration Reset" (Manual extension) and "Repeat" (Fixed Schedule).
 - **🔔 Multi-Channel Notifications**:
-  - Built-in support for **Telegram, Bark, PushPlus, NotifyX, Resend (Email), Gotify, Ntfy, Webhook (x3)**.
-  - Customizable advance notice days and daily push times.
+  - Built-in support for **Telegram, Bark, PushPlus, ServerChan3, DingTalk, Lark (Feishu), WeCom, NotifyX, Resend (Email), Gotify, Ntfy, Webhook**.
+  - Allows adding **unlimited** notification channels, supporting different channels for each project. Supports **batch management** and **quick assignment**.
+  - Support customizable push titles, advance notice days, and daily push times.
 - **💰 Billing & Spending Dashboard** (New v2.0+):
   - Stunning visualization of your spending trends by month and year.
   - **Multi-currency** support with automatic exchange rate conversion.
@@ -33,7 +36,9 @@
   - **Auto-Renew**: Automatically updates the next due date upon expiration.
   - **Auto-Disable**: Automatically marks services as disabled if they are overdue for too long.
   - **Cron Triggers**: Supports daily scheduled checks via Cloudflare Cron Triggers.
-- **📆 ICS Calendar Subscription**: Generates standard `.ics` subscription links. Seamlessly integrates with iOS Calendar, Google Calendar, or Outlook, supporting timezone-aware precise reminders synchronized to your phone.
+- **📆 Calendar View & ICS Subscription**: 
+  - Features an intuitive **built-in visual calendar** to display current renewals and predict future pending items.
+  - Generates standard `.ics` subscription links. Seamlessly integrates with iOS Calendar, Google Calendar, or Outlook, supporting timezone-aware precise reminders synchronized to your phone.
 - **🛡️ Secure & Reliable**:
   - JWT authentication with automatic high-strength key generation.
   - Hybrid rate-limiting strategy (Memory + KV) to prevent brute-force attacks.
@@ -41,7 +46,8 @@
   - Sensitive operations (Delete, Reset) require secondary confirmation.
 - **🎨 Modern UI**:
   - Single-file frontend built with Vue 3 + Element Plus.
-  - Dark/Light mode support.
+  - Dark/Light mode support with smooth view transition animations.
+  - Convenient list multi-selection and batch operations (batch delete, pause/enable, assign notifications).
   - Fully responsive design for mobile and desktop.
   - Bilingual interface (English/Chinese).
   - Data Import/Export for backup.
@@ -187,10 +193,10 @@ services:
     docker compose up -d
     ```
 
-4.  Access the dashboard at: `http://your-server-ip:9787`. To access RenewHelper securely over the internet with a domain (e.g., `https://renew.example.com`), you should set up a Reverse Proxy.
+4.  **Configure HTTPS Reverse Proxy (Required)**: RenewHelper depends on **Web Crypto API** for core encryption/decryption, thus it **MUST run under HTTPS** (except localhost). Please configure Nginx, Caddy, or other reverse proxies with SSL certificates.
 
 <details>
-<summary><strong>🔒 Advanced: HTTPS & Domain Setup (Caddy)</strong></summary>
+<summary><strong>🔒 Deployment Guide: Caddy Reverse Proxy (Recommended)</strong></summary>
 
 #### 1. Modify `docker-compose.yml`
 
@@ -252,6 +258,13 @@ docker compose up -d
 Your service will be available at `https://your-domain.com`.
 </details>
 
+#### ⚠️ Important: Timezone Alignment
+
+To ensure reminders are triggered at the correct moment, please keep **both** of the following settings consistent:
+
+1. **Docker Environment Variable (`TZ`)** – controls when RenewHelper “wakes up” to run the cron job.
+2. **Web UI → Settings → Timezone** – controls what time RenewHelper thinks it is once it wakes up.
+
 #### 💾 Data Management
 
   * **Location**: All data (subscriptions, settings, logs) is stored in the `./data` directory in the same folder as your `docker-compose.yml`.
@@ -270,6 +283,23 @@ docker compose pull
 docker compose up -d
 ```
 
+### Telegram Proxy Service (Optional)
+
+> ⚠️ **For mainland China users**: due to network restrictions, servers located in China may be unable to reach the Telegram API. You can deploy the lightweight proxy shipped with this project. It works with Workers/Pages/Snippets (priority: Snippets > Pages > Workers).
+
+1. **Prepare the file**: copy the code from `renewhelper/telegram_proxy/_worker.js`.
+2. **Create a Worker/Pages/Snippets service**:
+   - In the Cloudflare dashboard create a new Worker/Pages/Snippet (e.g., `tg-proxy`).
+   - Paste the code and deploy.
+3. **Configure whitelist (`TG_ALLOW_TOKENS`)**:
+   - In Settings → Variables add `TG_ALLOW_TOKENS` (for Pages redeploy after change).
+   - The value should contain the bot tokens you allow (comma separated).  
+     *If you don't want to use environment variables, edit the `WHITELIST_TOKENS` constant in code instead.*
+4. **Usage**:
+   - Your proxy endpoint will be `https://tg-proxy.your-subdomain.workers.dev` or any custom domain you bind.
+   - It can act as a transparent proxy for Telegram APIs, supporting `POST /bot<Token>/<Method>` requests.
+   - *This helper exists purely to solve environments where Docker deployments cannot reach Telegram directly.*
+
 ### 🎉 Deployment Complete!
 
 ---
@@ -284,12 +314,12 @@ After deployment, visit your Worker URL or custom domain (e.g., `https://renewhe
     - **Master Notification Switch**: Enable to configure specific notification channels.
 
 <div align="center">
-  <img src="./assets/configUI_lightEN_shotv2.png" alt="RenewHelper 界面预览" width="800">
+  <img src="./assets/configUI_lightEN_shotv3.png" alt="RenewHelper 界面预览" width="800">
 </div>
 
 ### 📢 Notification Channels
 
-Configure these in "Settings" -> "Notifications":
+In the "Settings" -> "Notifications" section, click the **Add Channel** button, select the type, and fill in the parameters. The system supports configuring **unlimited** notification channels simultaneously. You can **Send Test** to verify connectivity, and use the **Select All/Inverse** & **Batch Action Bar** above the list to enable, disable, delete, or **one-click assign** channels to specific services.
 
 | Channel            | Parameter Description                                                       | How to Obtain/Configure                                                                                                                                                                                                                                  |
 | :----------------- | :-------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -298,9 +328,13 @@ Configure these in "Settings" -> "Notifications":
 | **PushPlus**       | **Token**: User Token                                                       | 1. Visit [PushPlus Official Site](https://www.pushplus.plus/).<br>2. Login via WeChat to get your Token.                                                                                                                                                 |
 | **NotifyX**        | **API Key**: Key                                                            | 1. Visit [NotifyX Official Site](https://www.notifyx.cn/).<br>2. Login to get your API Key.                                                                                                                                                              |
 | **Resend** (Email) | **API Key**: Resend Key<br>**From**: Sender Email<br>**To**: Receiver Email | 1. Register at [Resend](https://resend.com/).<br>2. Bind a domain and get an API Key.<br>3. `From` must be a verified domain email (e.g., `alert@yourdomain.com`). If you don't have one, use `onboarding@resend.dev` and send to your registered email. |
+| **Lark** (Feishu)  | **Token**: The UUID from the Webhook URL<br>**Secret**: (Optional) Security sign secret | 1. Lark Group Settings -> Bots -> Add Bot -> Custom Bot.<br>2. Extract the UUID at the end of the Webhook URL (e.g., `xxxxxxxx-xxxx-...`) as Token.<br>3. Fill in Secret if enabled.                                                                                      |
+| **WeCom**          | **Key**: The key parameter from the Webhook URL                                  | 1. WeCom Group Settings -> Add Group Robot.<br>2. Extract the string value after `key=` in the Webhook URL (e.g., `693xxxx...`).                                                                                                                                           |
 | **Gotify**         | **Server**: URL<br>**Token**: App Token                                     | Self-hosted Gotify server. Create an Application to get the Token.                                                                                                                                                                                                       |
 | **Ntfy**           | **Server**: URL (Def: ntfy.sh)<br>**Topic**: Topic<br>**Token**: Token      | 1. **Server**: Leave empty for default `https://ntfy.sh`.<br>2. **Topic**: The topic name you subscribed to.<br>3. **Token**: (Optional) Required if your topic is protected.                                                                                          |
-| **Webhook**        | **URL**: POST URL                                                           | For custom development. Supports **3** Webhooks. The system sends a POST request: `{ "title": "...", "content": "..." }`. [Webhook Configuration Guide](./webhook_guide_en.md)                                                                                                                                                        |
+| **ServerChan3**    | **UID**: User ID<br>**SendKey**: Send Key                                   | 1. Login to [ServerChan3](https://sc3.ftqq.com/).<br>2. Get UID and SendKey.                                                                                                                                                                                                                                             |
+| **DingTalk**       | **Token**: access_token<br>**Secret**: (Optional) Sign Secret                 | 1. DingTalk Group -> Intelligent Assistant -> Add Robot -> Custom.<br>2. Security Settings: Recommend **Sign** (Secret) or **Custom Keywords**.<br>3. Copy `access_token` and `SEC...` (Secret) from Webhook URL. If using Custom Keywords, ensure it includes `Renew`.                                                  |
+| **Webhook**        | **URL**: POST URL                                                           | For custom development. The system sends a POST request: `{ "title": "...", "content": "..." }`. [Webhook Configuration Guide](./webhook_guide_en.md)                                                                                                                                                        |
 
 ---
 
@@ -308,27 +342,36 @@ Configure these in "Settings" -> "Notifications":
 
 ### Adding a Service
 
+<div align="center">
+  <img src="./assets/AddUI_lightEN_shotv3.png" alt="RenewHelper 界面预览" width="600">
+</div>
+
 - **Name**: Service name (e.g., "Netflix 4K", "Google Voice - 8888").
 - **Tags**: For categorization (e.g., `Media`, `Server`, `Domain`, `PhoneNumber`). Supports multiple tags.
 - **Mode**:
   - 📅 **Cycle Subscription**: For items that expire every fixed cycle (e.g., 1 Month / 1 Year). Good for monthly subs, VPS renewals.
   - ⏳ **Expiration Reset**: For items that need manual/auto handling upon expiration to extend validity. Good for eSIM validity extension (e.g., extend 180 days on top-up).
+  - 🔁 **Repeat (Fixed Schedule)**: Built on a powerful RRULE engine. Suitable for recurring events based on natural habits like "the second Friday of every month" or "every two weeks on Wednesday and Sunday." 
 - **Lunar Cycle**: Enable this for calculations based on the Lunar calendar (Birthdays, traditional events).
+- **Advance Notice**: Freely choose how many days in advance to receive notifications; supports **multiple time selections** (e.g., selecting both "8:00" and "18:00").
 - **Automation Policy**:
   - **Auto-Renew**: Automatically extends the next due date by one cycle upon expiration.
   - **Auto-Disable**: Automatically marks the service as disabled if it remains overdue for a specified number of days.
+- **Renew Link**:
+  - Optional. When filled, a “Renew” button appears in the manual renewal dialog so you can quickly jump to the payment/renewal page.
 
-<div align="center">
-  <img src="./assets/AddUI_darkEN_shot.png" alt="RenewHelper 界面预览" width="600">
-</div>
+### Batch Operations
+In the project list view, you can check the checkboxes on the left side of the list to perform **batch deletion**, **batch pause/enable**, and the highly practical **batch assign notification channels** function (quickly bind the same push channels to a group of services).
+
 
 ### Viewing Logs
 
 Click the **LOGS** button on the main interface to view history of automation tasks, push results, and operation audits.
 
-### ICS Calendar Subscription
+### ICS Calendar Subscription & Calendar View
 
-Find the **Calendar Subscription** section in "Settings".
+On the main interface, you can click on the top right to switch to the **Calendar Visual View** (which not only intuitively displays the renewal events of the current month but also features a top switch to display future predicted pending items).
+In addition, you can obtain the **Calendar Subscription** link in the "Settings" menu:
 
 1.  Copy the subscription link.
 2.  **iOS**: Settings -> Mail -> Accounts -> Add Account -> Other -> Add Subscribed Calendar.
@@ -363,14 +406,34 @@ The system supports full data import/export for backup or migration purposes.
 2.  **Import**: Find the "Import Data" section at the bottom of "Settings", paste the content of your backup file, and submit.
     *   *Note: Import is **OVERWRITING**. It is recommended to backup current data before importing.*
 
+### 🔐 Backup API (Advanced)
+
+RenewHelper provides a dedicated API endpoint for automated data backup via scripts without dashboard login.
+
+1.  **Set Key**:
+    - Go to **Settings** -> **Data Management**.
+    - Set a strong **Backup Key** (at least 8 chars, alphanumeric). Save settings (leave empty to disable).
+2.  **Call API**:
+    - **Endpoint**: `GET /api/backup`
+    - **Header**: `X-Backup-Key: YOUR_KEY`
+    - **Response**: JSON backup data.
+
+**Example (curl)**:
+
+```bash
+curl -H "X-Backup-Key: YourSecretKey123" https://your-worker.dev/api/backup > backup_$(date +%F).json
+```
+
+> ⚠️ Note: For security reasons, the Backup API has strict brute-force protection (5 failures in 5 min will result in a 15 min IP ban). Please keep your key safe.
+
 ### 🔄 Migrate from Older Versions
 
-If you are upgrading from v1.x to v2.x, the data structure is backward compatible.
+If you are upgrading from v1.x to v3.x, the data structure is backward compatible.
 
 1.  **Export** data from the old version to get the `.json` file.
 2.  Deploy the new version of the Worker (overwrite `_worker.js`).
 3.  **Import** the backup file in the new version.
-4.  The system automatically recognizes and adapts old data; missing fields (e.g., currency, history) will be filled with default values.
+4.  The system automatically recognizes and adapts old data; missing fields (e.g., currency, history) will be filled with default values. All channels will be automatically migrated.
 
 
 
